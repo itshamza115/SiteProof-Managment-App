@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@layer base {
+  @media (max-width: 768px) {
+    /* Ensure all interactive elements meet 44px minimum touch target */
+    button, a, [role="button"] { min-height: 44px; }
+    
+    /* Larger base font size for readability outdoors */
+    body { font-size: 16px; }
+    
+    /* Prevent double-tap zoom on buttons */
+    button { touch-action: manipulation; }
+    
+    /* Larger form inputs */
+    input, textarea, select { font-size: 16px; min-height: 48px; }
+  }
+}
+
+@layer base {
+  .dark {
+    --color-white: #020617;
+    --color-slate-50: #0f172a;
+    --color-slate-100: #1e293b;
+    --color-slate-200: #334155;
+    --color-slate-300: #475569;
+    --color-slate-400: #64748b;
+    --color-slate-500: #94a3b8;
+    --color-slate-600: #cbd5e1;
+    --color-slate-700: #e2e8f0;
+    --color-slate-800: #f1f5f9;
+    --color-slate-900: #f8fafc;
+    --color-slate-950: #ffffff;
+  }
+
+  .dark-green {
+    --color-white: #011a0e;
+    --color-slate-50: #022c18;
+    --color-slate-100: #034024;
+    --color-slate-200: #045c34;
+    --color-slate-300: #067a46;
+    --color-slate-400: #089c5a;
+    --color-slate-500: #0ac06f;
+    --color-slate-600: #31d088;
+    --color-slate-700: #5edfa4;
+    --color-slate-800: #8cecc0;
+    --color-slate-900: #bcf5dc;
+    --color-slate-950: #eafff5;
+  }
+
+  .dark-blue {
+    --color-white: #020817;
+    --color-slate-50: #0a192f;
+    --color-slate-100: #112240;
+    --color-slate-200: #233554;
+    --color-slate-300: #3a506b;
+    --color-slate-400: #5c7c99;
+    --color-slate-500: #88a2bd;
+    --color-slate-600: #a8b2d1;
+    --color-slate-700: #ccd6f6;
+    --color-slate-800: #e6f1ff;
+    --color-slate-900: #f8fbff;
+    --color-slate-950: #ffffff;
+  }
+
+  .dark-red {
+    --color-white: #1a0505;
+    --color-slate-50: #2c0a0a;
+    --color-slate-100: #451010;
+    --color-slate-200: #661818;
+    --color-slate-300: #8c2222;
+    --color-slate-400: #b33030;
+    --color-slate-500: #d94141;
+    --color-slate-600: #e67373;
+    --color-slate-700: #f0a3a3;
+    --color-slate-800: #fad4d4;
+    --color-slate-900: #ffebeb;
+    --color-slate-950: #ffffff;
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "Organization": {
+      "title": "Organization",
+      "description": "A company or team using the platform.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Company name" },
+        "companyType": { "type": "string", "description": "Type of company" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "ownerId": { "type": "string", "description": "User ID of the owner" }
+      },
+      "required": ["name", "createdAt", "ownerId"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A user profile.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "fullName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "fullName", "createdAt"]
+    },
+    "OrganizationMember": {
+      "title": "OrganizationMember",
+      "description": "A user's membership in an organization.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "admin", "pm", "supervisor", "worker", "client"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "userId", "role", "joinedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A construction or field project.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "clientName": { "type": "string" },
+        "address": { "type": "string" },
+        "status": { "type": "string", "enum": ["planned", "active", "delayed", "completed", "archived"] },
+        "description": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "targetEndDate": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "name", "status", "createdBy", "createdAt"]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "A daily site log.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "logDate": { "type": "string", "format": "date-time" },
+        "weather": { "type": "string" },
+        "workforceCount": { "type": "number" },
+        "workCompleted": { "type": "string" },
+        "issuesEncountered": { "type": "string" },
+        "materialsUsed": { "type": "string" },
+        "delays": { "type": "string" },
+        "safetyNotes": { "type": "string" },
+        "nextSteps": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "projectId", "logDate", "createdBy", "createdAt"]
+    },
+    "Issue": {
+      "title": "Issue",
+      "description": "An issue or incident log.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "locationText": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "reportedBy": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "projectId", "title", "severity", "status", "reportedBy", "createdAt"]
+    },
+    "Delivery": {
+      "title": "Delivery",
+      "description": "A material delivery record.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "itemSummary": { "type": "string" },
+        "quantityText": { "type": "string" },
+        "deliveryTime": { "type": "string", "format": "date-time" },
+        "receivedBy": { "type": "string" },
+        "condition": { "type": "string", "enum": ["good", "damaged", "incomplete", "delayed", "wrong_item", "not_delivered"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "projectId", "supplierName", "itemSummary", "deliveryTime", "receivedBy", "condition", "createdAt"]
+    },
+    "TimelineEvent": {
+      "title": "TimelineEvent",
+      "description": "A chronological event on the project timeline.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "eventTime": { "type": "string", "format": "date-time" },
+        "actorId": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" }
+      },
+      "required": ["organizationId", "projectId", "eventType", "entityType", "entityId", "eventTime", "actorId", "title"]
+    },
+    "ProjectBudget": {
+      "title": "ProjectBudget",
+      "description": "The total budget for a project.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "totalBudget": { "type": "number", "description": "Total budget in pence" },
+        "currency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["organizationId", "projectId", "totalBudget", "currency", "createdAt", "updatedAt", "createdBy"]
+    },
+    "BudgetItem": {
+      "title": "BudgetItem",
+      "description": "An individual cost item within a project budget.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "budgetId": { "type": "string" },
+        "category": { "type": "string", "enum": ["Labour", "Materials", "Equipment", "Subcontractors", "Permits", "Overhead", "Contingency", "Other"] },
+        "description": { "type": "string" },
+        "supplier": { "type": "string" },
+        "budgetedAmount": { "type": "number", "description": "Budgeted amount in pence" },
+        "actualAmount": { "type": "number", "description": "Actual amount in pence" },
+        "status": { "type": "string", "enum": ["planned", "committed", "invoiced", "paid"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["organizationId", "projectId", "budgetId", "category", "description", "budgetedAmount", "actualAmount", "status", "createdAt", "updatedAt", "createdBy"]
+    },
+    "ProjectMilestone": {
+      "title": "ProjectMilestone",
+      "description": "A milestone in a project schedule.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["Planning", "Foundation", "Structure", "Mechanical", "Electrical", "Finishing", "Inspection", "Handover", "Other"] },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed", "delayed", "blocked"] },
+        "assignedTo": { "type": "string" },
+        "dependsOn": { "type": "array", "items": { "type": "string" } },
+        "completionPercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["organizationId", "projectId", "title", "category", "startDate", "endDate", "status", "completionPercent", "createdAt", "createdBy"]
+    }
+  },
+  "firestore": {
+    "/organizations/{orgId}": {
+      "schema": "Organization",
+      "description": "Organizations"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/organization_members/{memberId}": {
+      "schema": "OrganizationMember",
+      "description": "Organization memberships"
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Projects within an organization"
+    },
+    "/daily_logs/{logId}": {
+      "schema": "DailyLog",
+      "description": "Daily logs for projects"
+    },
+    "/issues/{issueId}": {
+      "schema": "Issue",
+      "description": "Issues for projects"
+    },
+    "/deliveries/{deliveryId}": {
+      "schema": "Delivery",
+      "description": "Deliveries for projects"
+    },
+    "/timeline_events/{eventId}": {
+      "schema": "TimelineEvent",
+      "description": "Timeline events for projects"
+    },
+    "/project_budgets/{budgetId}": {
+      "schema": "ProjectBudget",
+      "description": "Project budgets"
+    },
+    "/budget_items/{itemId}": {
+      "schema": "BudgetItem",
+      "description": "Budget items"
+    },
+    "/project_milestones/{milestoneId}": {
+      "schema": "ProjectMilestone",
+      "description": "Project milestones"
+    }
+  }
+}

@@ -1,0 +1,189 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function getOrgRole(orgId) {
+      let memberDoc = get(/databases/$(database)/documents/organization_members/$(orgId + '_' + request.auth.uid));
+      return memberDoc != null ? memberDoc.data.role : null;
+    }
+    
+    function isOrgOwner(orgId) {
+      let orgDoc = get(/databases/$(database)/documents/organizations/$(orgId));
+      return orgDoc != null && orgDoc.data.ownerId == request.auth.uid;
+    }
+
+    function hasRole(orgId, roles) {
+      return getOrgRole(orgId) in roles || isOrgOwner(orgId);
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && hasRequiredFields(['email', 'fullName', 'createdAt']);
+      allow update: if isOwner(userId);
+    }
+
+    match /organizations/{orgId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasRequiredFields(['name', 'createdAt', 'ownerId']) && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /organization_members/{memberId} {
+      allow read: if isAuthenticated();
+      // Only admins and PMs can add/update/remove members
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'userId', 'role', 'joinedAt']) && 
+                    (hasRole(request.resource.data.organizationId, ['admin', 'pm']) || request.resource.data.role == 'admin'); // allow initial admin creation
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+    }
+
+    match /projects/{projectId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'name', 'status', 'createdBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+    }
+
+    match /daily_logs/{logId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'logDate', 'createdBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /issues/{issueId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'title', 'severity', 'status', 'reportedBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /deliveries/{deliveryId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'supplierName', 'itemSummary', 'deliveryTime', 'receivedBy', 'condition', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /timeline_events/{eventId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'eventType', 'entityType', 'entityId', 'eventTime', 'actorId', 'title']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /photos/{photoId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'imageUrl', 'uploadedBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /documents/{docId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'name', 'fileType', 'fileData', 'uploadedBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /compliance_checklists/{checklistId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'title', 'status', 'completedBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'title', 'status', 'createdBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /comments/{commentId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'entityId', 'entityType', 'text', 'authorId', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /timesheets/{timesheetId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'userId', 'date', 'hours', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow list: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'userId', 'title', 'message', 'read', 'createdAt']);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    match /blueprints/{blueprintId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'name', 'imageUrl', 'uploadedBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+
+    match /blueprint_pins/{pinId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'blueprintId', 'x', 'y', 'type', 'title', 'createdBy', 'createdAt']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker']);
+    }
+
+    match /project_budgets/{budgetId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'totalBudget', 'currency', 'createdAt', 'updatedAt', 'createdBy']) && hasRole(request.resource.data.organizationId, ['admin', 'pm']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+    }
+
+    match /budget_items/{itemId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'budgetId', 'category', 'description', 'budgetedAmount', 'actualAmount', 'status', 'createdAt', 'updatedAt', 'createdBy']) && hasRole(request.resource.data.organizationId, ['admin', 'pm']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm']);
+    }
+
+    match /project_milestones/{milestoneId} {
+      allow get: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow list: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor', 'worker', 'client']);
+      allow create: if isAuthenticated() && hasRequiredFields(['organizationId', 'projectId', 'title', 'category', 'startDate', 'endDate', 'status', 'completionPercent', 'createdAt', 'createdBy']) && hasRole(request.resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow update: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+      allow delete: if isAuthenticated() && hasRole(resource.data.organizationId, ['admin', 'pm', 'supervisor']);
+    }
+  }
+}

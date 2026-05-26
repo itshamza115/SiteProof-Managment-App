@@ -1,0 +1,6 @@
+{
+  "name": "SiteProof",
+  "description": "A mobile-first site record and evidence platform for construction and field teams.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
